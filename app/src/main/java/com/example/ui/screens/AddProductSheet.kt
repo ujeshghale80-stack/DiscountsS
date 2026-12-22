@@ -271,7 +271,7 @@ fun AddProductSheet(
           steps = 54,
           modifier = Modifier.testTag("add_product_discount_slider"),
         )
-        if (minDealPrice != null && parsedPrice != null) {
+        if (minDealPrice != null) {
           Box(
             modifier = Modifier
               .fillMaxWidth()

@@ -218,7 +218,7 @@ fun ProductDealSheet(
                 modifier = Modifier.size(18.dp),
               )
               Spacer(modifier = Modifier.width(6.dp))
-              Text("Confirm & Send Location")
+              Text("Shop Now · Delivery")
             }
             OutlinedButton(
               onClick = { onAddOfferToCart(activeOffer) },
@@ -473,9 +473,9 @@ fun ProductDealSheet(
               Spacer(modifier = Modifier.width(8.dp))
               Text(
                 if (activeOffer != null && OfferStatusAwaitingSeller(activeOffer.status)) {
-                  "Update Claim ($selectedPercent%)"
+                  "Update Confirmed ($selectedPercent%)"
                 } else {
-                  "Claim $selectedPercent% Discount"
+                  "Confirm $selectedPercent% Discount"
                 }
               )
             }
@@ -595,7 +595,7 @@ fun OrderSuccessDialog(
       }
     },
     title = {
-      Text("Order Confirmed!", style = MaterialTheme.typography.headlineSmall)
+      Text("Delivery Confirmed!", style = MaterialTheme.typography.headlineSmall)
     },
     text = {
       Column(
@@ -622,6 +622,13 @@ fun OrderSuccessDialog(
         if (order.deliveryAddress.isNotBlank()) {
           Text(
             text = "${deliveryMethodFromCode(order.deliveryMethod).label} to ${order.deliveryAddress}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        if (order.buyerPhone.isNotBlank()) {
+          Text(
+            text = "Contact: ${order.buyerPhone}",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

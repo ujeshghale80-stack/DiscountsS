@@ -605,7 +605,7 @@ private fun ProductDealCard(
                   modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Confirm Shop · $${formatMoney(activeOffer.discountedPrice)}")
+                Text("Shop Now · $${formatMoney(activeOffer.discountedPrice)}")
               }
               OutlinedButton(
                 onClick = onCardClick,

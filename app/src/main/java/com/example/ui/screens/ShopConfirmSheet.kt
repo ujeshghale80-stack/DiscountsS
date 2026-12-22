@@ -86,6 +86,7 @@ fun ShopConfirmSheet(
   var locationMessage by remember { mutableStateOf<String?>(null) }
   var locationError by remember { mutableStateOf(false) }
   var addressError by remember { mutableStateOf(false) }
+  var phoneError by remember { mutableStateOf(false) }
 
   fun fetchGpsLocation() {
     isFetchingGps = true
@@ -317,9 +318,16 @@ fun ShopConfirmSheet(
         )
         OutlinedTextField(
           value = phone,
-          onValueChange = { phone = it },
-          label = { Text("Phone") },
+          onValueChange = {
+            phone = it
+            if (phoneError && it.trim().length >= 7) phoneError = false
+          },
+          isError = phoneError,
+          label = { Text("Contact No. *") },
           placeholder = { Text("98XXXXXXXX") },
+          supportingText = if (phoneError) {
+            { Text("Enter contact number") }
+          } else null,
           leadingIcon = {
             Icon(imageVector = Icons.Rounded.Phone, contentDescription = null, modifier = Modifier.size(18.dp))
           },
@@ -419,10 +427,11 @@ fun ShopConfirmSheet(
 
       Button(
         onClick = {
-          if (address.isBlank()) {
-            addressError = true
-            return@Button
-          }
+          val missingAddress = address.isBlank()
+          val missingPhone = phone.trim().length < 7
+          if (missingAddress) addressError = true
+          if (missingPhone) phoneError = true
+          if (missingAddress || missingPhone) return@Button
           onConfirmAndSendLocation(
             DeliveryRequest(
               address = address.trim(),
@@ -441,12 +450,12 @@ fun ShopConfirmSheet(
           .testTag("confirm_send_location_button"),
       ) {
         Icon(
-          imageVector = Icons.Rounded.Send,
+          imageVector = Icons.Rounded.CheckCircle,
           contentDescription = null,
           modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text("Confirm Shop & Send Location")
+        Text("Confirm Delivery")
       }
     }
   }

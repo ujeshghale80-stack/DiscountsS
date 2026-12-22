@@ -527,7 +527,7 @@ private fun SellerRequestCard(
             modifier = Modifier.size(18.dp),
           )
           Spacer(modifier = Modifier.width(6.dp))
-          Text("Accept Deal")
+          Text("Confirm Deal")
         }
         OutlinedButton(
           onClick = onCounter,
