@@ -205,5 +205,22 @@ class SellerAcceptFlowTest {
     assertEquals(beforeCount + 1, allProducts.size)
     assertTrue(allProducts.any { it.id == created.id && it.name == "Portable Bluetooth Speaker" })
     assertEquals(30, created.maxDiscountPercent)
+
+    val dealProduct = repository.addProduct(
+      name = "Travel Backpack",
+      category = "Accessories",
+      sellerName = "Peak Gear",
+      description = "Weatherproof daypack",
+      originalPrice = 100.0,
+      maxDiscountPercent = 25,
+      imageKey = "watch",
+      stockCount = 8,
+      initialClaimPercent = 20,
+    )
+    val offers = repository.offers.first()
+    val createdOffer = offers.firstOrNull { it.productId == dealProduct.id }
+    assertNotNull("Expected direct discount deal to appear in My Deals", createdOffer)
+    assertEquals(OfferStatus.CLAIMED, createdOffer!!.status)
+    assertEquals(80.0, createdOffer.discountedPrice, 0.001)
   }
 }

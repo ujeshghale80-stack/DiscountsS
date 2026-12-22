@@ -263,6 +263,7 @@ class DealBazarViewModel(application: Application) : AndroidViewModel(applicatio
     maxDiscountPercent: Int,
     imageKey: String,
     stockCount: Int,
+    initialClaimPercent: Int? = null,
   ) {
     viewModelScope.launch {
       val added = repository.addProduct(
@@ -274,18 +275,25 @@ class DealBazarViewModel(application: Application) : AndroidViewModel(applicatio
         maxDiscountPercent = maxDiscountPercent,
         imageKey = imageKey,
         stockCount = stockCount,
+        initialClaimPercent = initialClaimPercent,
       )
+      val addedWithClaim = initialClaimPercent != null
       selection.value = selection.value.copy(
         isAddProductSheetOpen = false,
         selectedCategory = "All",
         searchQuery = "",
+        dealFilter = if (addedWithClaim) DealFilter.PENDING else selection.value.dealFilter,
       )
       _events.tryEmit(
         BannerEvent(
-          message = "Added \"${added.name}\" (up to ${added.maxDiscountPercent}% off) to Shop!",
-          actionLabel = "View in Shop",
-          targetTab = AppTab.BROWSE,
-          focusProductId = added.id,
+          message = if (addedWithClaim) {
+            "Added \"${added.name}\" with ${initialClaimPercent}% discount in My Deals!"
+          } else {
+            "Added \"${added.name}\" (up to ${added.maxDiscountPercent}% off) to Shop!"
+          },
+          actionLabel = if (addedWithClaim) "Accept in Seller" else "View in Shop",
+          targetTab = if (addedWithClaim) AppTab.SELLER else AppTab.BROWSE,
+          focusProductId = if (addedWithClaim) null else added.id,
         )
       )
     }

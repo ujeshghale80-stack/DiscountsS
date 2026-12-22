@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,6 +30,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -52,6 +55,7 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddProductSheet(
+  defaultAddToDiscounts: Boolean = false,
   onDismiss: () -> Unit,
   onAddProduct: (
     name: String,
@@ -62,6 +66,7 @@ fun AddProductSheet(
     maxDiscountPercent: Int,
     imageKey: String,
     stockCount: Int,
+    initialClaimPercent: Int?,
   ) -> Unit,
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -72,6 +77,9 @@ fun AddProductSheet(
   var description by remember { mutableStateOf("") }
   var category by remember { mutableStateOf("Audio") }
   var maxDiscount by remember { mutableIntStateOf(20) }
+  var addDiscountRightAway by remember(defaultAddToDiscounts) {
+    mutableStateOf(defaultAddToDiscounts)
+  }
   var imageKey by remember { mutableStateOf("headphones") }
   var nameError by remember { mutableStateOf(false) }
   var priceError by remember { mutableStateOf(false) }
@@ -83,8 +91,9 @@ fun AddProductSheet(
     "watch" to "Watch",
   )
 
-  val parsedPrice = priceText.toDoubleOrNull()
-  val minDealPrice = parsedPrice?.let { calculateDiscountedPrice(it, maxDiscount) }
+  val cleanedPriceInput = priceText.replace("$", "").replace(",", "").trim()
+  val parsedPrice = cleanedPriceInput.toDoubleOrNull()
+  val minDealPrice = parsedPrice?.takeIf { it > 0.0 }?.let { calculateDiscountedPrice(it, maxDiscount) }
 
   ModalBottomSheet(
     onDismissRequest = onDismiss,
@@ -95,24 +104,24 @@ fun AddProductSheet(
     Column(
       modifier = Modifier
         .fillMaxWidth()
+        .imePadding()
         .verticalScroll(rememberScrollState())
         .padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-          text = "Add Discount Product",
+          text = if (defaultAddToDiscounts) "Add Discount Deal" else "Add Discount Product",
           style = MaterialTheme.typography.headlineSmall,
           color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-          text = "List a product in your shop so buyers can claim discounts and send delivery locations.",
+          text = "Add a product with discount so it shows up in Shop and My Deals right away.",
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
 
-      // Product photo preset picker
       Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
           text = "Choose Product Style",
@@ -145,7 +154,7 @@ fun AddProductSheet(
                 cornerRadius = 10.dp,
                 modifier = Modifier
                   .fillMaxWidth()
-                  .height(64.dp),
+                  .height(60.dp),
               )
               Spacer(modifier = Modifier.height(4.dp))
               Text(
@@ -209,11 +218,13 @@ fun AddProductSheet(
           value = priceText,
           onValueChange = {
             priceText = it
-            if (priceError && (it.toDoubleOrNull() ?: 0.0) > 0.0) priceError = false
+            val valid = (it.replace("$", "").replace(",", "").trim().toDoubleOrNull() ?: 0.0) > 0.0
+            if (priceError && valid) priceError = false
           },
           isError = priceError,
           label = { Text("Price ($) *") },
           placeholder = { Text("120") },
+          supportingText = if (priceError) { { Text("Enter a valid price") } } else null,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
           singleLine = true,
           shape = RoundedCornerShape(14.dp),
@@ -242,12 +253,12 @@ fun AddProductSheet(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(
-            text = "Max Discount Allowed",
+            text = "Discount %",
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface,
           )
           Text(
-            text = "Up to $maxDiscount% OFF",
+            text = "$maxDiscount% OFF",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
@@ -260,7 +271,7 @@ fun AddProductSheet(
           steps = 54,
           modifier = Modifier.testTag("add_product_discount_slider"),
         )
-        if (minDealPrice != null && parsedPrice > 0.0) {
+        if (minDealPrice != null && parsedPrice != null) {
           Box(
             modifier = Modifier
               .fillMaxWidth()
@@ -269,11 +280,43 @@ fun AddProductSheet(
               .padding(horizontal = 12.dp, vertical = 8.dp),
           ) {
             Text(
-              text = "Lowest possible deal price: $${formatMoney(minDealPrice)} (from $${formatMoney(parsedPrice)})",
+              text = "Discounted price: $${formatMoney(minDealPrice)} (from $${formatMoney(parsedPrice)})",
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
           }
+        }
+      }
+
+      Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(
+              text = "Add directly to My Deals",
+              style = MaterialTheme.typography.titleSmall,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+              text = "Creates a $maxDiscount% claimed discount ready for seller approval.",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          Switch(
+            checked = addDiscountRightAway,
+            onCheckedChange = { addDiscountRightAway = it },
+            modifier = Modifier.testTag("add_to_deals_switch"),
+          )
         }
       }
 
@@ -299,7 +342,7 @@ fun AddProductSheet(
       Button(
         onClick = {
           val validName = name.trim()
-          val validPrice = priceText.toDoubleOrNull()
+          val validPrice = priceText.replace("$", "").replace(",", "").trim().toDoubleOrNull()
           if (validName.isEmpty()) {
             nameError = true
             return@Button
@@ -318,6 +361,7 @@ fun AddProductSheet(
             maxDiscount,
             imageKey,
             stock,
+            if (addDiscountRightAway) maxDiscount else null,
           )
         },
         shape = RoundedCornerShape(14.dp),
@@ -328,7 +372,7 @@ fun AddProductSheet(
       ) {
         Icon(imageVector = Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(8.dp))
-        Text("Add Product to Shop")
+        Text(if (addDiscountRightAway) "Add Discount Deal" else "Add Product to Shop")
       }
     }
   }

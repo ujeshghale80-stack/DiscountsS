@@ -86,7 +86,7 @@ fun SellerScreen(
       modifier = Modifier
         .fillMaxSize()
         .widthIn(max = 680.dp),
-      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+      contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
       item {

@@ -157,16 +157,16 @@ fun DealBazarApp(vm: DealBazarViewModel = viewModel()) {
     containerColor = MaterialTheme.colorScheme.background,
     snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     floatingActionButton = {
-      if (uiState.activeTab == AppTab.SELLER || uiState.activeTab == AppTab.BROWSE) {
+      if (uiState.activeTab != AppTab.CART) {
         ExtendedFloatingActionButton(
           onClick = vm::openAddProductSheet,
           icon = {
             Icon(
               imageVector = Icons.Rounded.Add,
-              contentDescription = "Add product",
+              contentDescription = if (uiState.activeTab == AppTab.DEALS) "Add discount" else "Add product",
             )
           },
-          text = { Text("Add") },
+          text = { Text(if (uiState.activeTab == AppTab.DEALS) "Add Deal" else "Add") },
           containerColor = MaterialTheme.colorScheme.primary,
           contentColor = MaterialTheme.colorScheme.onPrimary,
           modifier = Modifier.testTag("fab_add_product"),
@@ -379,6 +379,7 @@ fun DealBazarApp(vm: DealBazarViewModel = viewModel()) {
 
   if (uiState.isAddProductSheetOpen) {
     AddProductSheet(
+      defaultAddToDiscounts = uiState.activeTab == AppTab.DEALS,
       onDismiss = vm::dismissAddProductSheet,
       onAddProduct = vm::addProduct,
     )

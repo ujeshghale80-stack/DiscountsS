@@ -126,6 +126,7 @@ class DealRepository(private val dao: DealDao) {
     maxDiscountPercent: Int,
     imageKey: String,
     stockCount: Int,
+    initialClaimPercent: Int? = null,
   ): ProductEntity {
     val cleanPrice = originalPrice.coerceAtLeast(1.0)
     val cleanDiscount = maxDiscountPercent.coerceIn(5, 60)
@@ -143,7 +144,29 @@ class DealRepository(private val dao: DealDao) {
       stockCount = cleanStock,
     )
     val id = dao.insertProduct(product).toInt()
-    return product.copy(id = id)
+    val savedProduct = product.copy(id = id)
+
+    if (initialClaimPercent != null) {
+      val claimPct = initialClaimPercent.coerceIn(5, cleanDiscount)
+      val now = System.currentTimeMillis()
+      dao.insertOffer(
+        DiscountOfferEntity(
+          productId = id,
+          productName = savedProduct.name,
+          sellerName = savedProduct.sellerName,
+          imageKey = savedProduct.imageKey,
+          originalPrice = cleanPrice,
+          requestedDiscountPercent = claimPct,
+          discountedPrice = calculateDiscountedPrice(cleanPrice, claimPct),
+          buyerNote = "Added directly with $claimPct% discount.",
+          status = OfferStatus.CLAIMED,
+          createdAt = now,
+          updatedAt = now,
+        )
+      )
+    }
+
+    return savedProduct
   }
 
   suspend fun submitDiscountRequest(
