@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DealBazar</string>
+    <string name="nav_browse">Shop</string>
+    <string name="nav_deals">My Deals</string>
+    <string name="nav_seller">Seller</string>
+    <string name="nav_cart">Cart</string>
+    <string name="hero_badge">FAIR DEAL MARKET</string>
+    <string name="hero_title">Pick your discount.\nUnlock instant checkout.</string>
+    <string name="hero_subtitle">Choose a discount percentage, get seller approval, and shop right away at your agreed price.</string>
+    <string name="action_select_discount">Select Discount</string>
+    <string name="action_shop_now">Shop Now</string>
+    <string name="action_add_to_cart">Add to Cart</string>
+    <string name="action_buy_now">Buy Now</string>
+    <string name="action_accept">Accept Deal</string>
+    <string name="action_counter">Counter</string>
+    <string name="action_decline">Decline</string>
+    <string name="action_place_order">Place Order</string>
+    <string name="status_pending">Pending Approval</string>
+    <string name="status_accepted">Accepted · Shop Unlocked</string>
+    <string name="status_countered">Counter Offer</string>
+    <string name="status_declined">Declined</string>
+    <string name="status_purchased">Purchased</string>
+</resources>

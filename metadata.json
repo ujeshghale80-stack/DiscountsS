@@ -1,0 +1,6 @@
+{
+  "name": "DealBazar",
+  "description": "Select product discounts, get seller approval, and immediately unlock shopping at your agreed deal price.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
